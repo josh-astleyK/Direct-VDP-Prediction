@@ -1,9 +1,17 @@
 # Direct VDP Prediction
 
-Code and trained model to predict the ventilation defect percentage (VDP) directly from paired 129Xe MRI and
-1H MRI scans using an uncertainty-aware convolutional neural network.
+Trained deep learning model that predicts the ventilation defect percentage (VDP) directly from paired 129Xe MRI
+and proton (1H) MRI, without segmentation, and estimates how uncertain the prediction is.
 
-## Installation
+## Paper
+
+If you use this model, please cite:
+
+Astley JR, Marshall H, Smith LJ, Biancardi AM, Brook M, Collier GJ, Hughes PJC, Saunders LC, Wild JM, Tahir BA. **Uncertainty-Aware, End-to-End Deep Learning for Functional Lung MRI Quantification Using 129Xe and 1H MRI**. *Radiology: Cardiothoracic Imaging*, 2026. [https://doi.org/10.1148/ryct.250371](https://doi.org/10.1148/ryct.250371)
+
+## 1. Install
+
+You need [conda](https://docs.conda.io) and [Git LFS](https://git-lfs.com) (the trained model is stored with Git LFS).
 
 ```bash
 git lfs install
@@ -13,50 +21,53 @@ conda env create -f environment.yml
 conda activate direct-vdp
 ```
 
-Installation, prediction and a short training run were checked on Linux (CPU) with synthetic images.
+## 2. Prepare your images
 
-## Input images
+For each participant you need a proton scan and the corresponding 129Xe scan:
 
-Each scan is a NIfTI image of 256 x 256 x 20 voxels (in-plane, in-plane, slices); resize other images to this
-size first. The 1H and 129Xe images of a participant must correspond. Intensities are rescaled to [0, 1] by the
-code.
+- 3D NIfTI files (`.nii` or `.nii.gz`), with the **slice direction as the third axis**
+- Images that are not 256 x 256 x 20 voxels (in-plane, in-plane, slices) are resized automatically with trilinear
+  interpolation
+- Intensities are rescaled automatically
 
-## Predict VDP with the supplied weights
+To process several participants, put the proton scans in one folder and the 129Xe scans in another, giving the two
+scans of a participant **the same file name**:
+
+```
+my_scans/
+    proton/   subject01.nii.gz   subject02.nii.gz
+    xenon/    subject01.nii.gz   subject02.nii.gz
+```
+
+## 3. Run inference
+
+From the repository folder, for one participant:
 
 ```bash
 python predict.py --h1 path/to/proton.nii.gz --vent path/to/xenon.nii.gz
 ```
 
-This prints the prediction and a Monte Carlo dropout estimate of its uncertainty.
-
-## Train a new model
-
-```
-HP_gas_vent_lung/dataset/
-    training/
-        image/          h1paired*.nii.gz     (1H MRI)
-        image-vent/     image*.nii.gz        (129Xe MRI)
-        labels/         training_labels.csv  (columns: ID,VDP)
-    validation/         same layout
-    testing/            same layout
-```
-
-Images and label rows are paired **by order**: list the rows of each CSV in the same order as the alphabetically
-sorted file names. The CSV files supplied here are empty templates.
+or for a folder of participants:
 
 ```bash
-bash VDP-prediction-bash.sh                    # paper settings: 500 epochs
-bash VDP-prediction-bash.sh --num_workers 0    # on macOS or Windows
+python predict.py --h1 my_scans/proton --vent my_scans/xenon
 ```
 
-New weights are saved to `outputs/`; the supplied weights are not overwritten. Defaults for the number of epochs
-(500), validation interval (10), smooth L1 beta (0.7) and Monte Carlo passes (20) follow the paper and can be
-changed on the command line.
+The trained model is loaded automatically. Results are printed and saved to `vdp_predictions.csv` (change the name
+with `--output`):
+
+| Column | Meaning |
+|---|---|
+| `vdp` | The predicted VDP (%) |
+| `mc_median` | Median of 20 predictions made with Monte Carlo dropout |
+| `mc_sd` | Standard deviation of those predictions; larger means less certain |
+| `mc_lower_95`, `mc_upper_95` | Range containing the central 95% of those predictions |
+
+Use `--passes` to change the number of Monte Carlo passes. A GPU is used if one is available; the instructions
+were checked on a CPU.
+
+The training script, `VDP-prediction.py`, is included for reference.
 
 ## Intended use
 
-Research use only. Not a medical device and not for clinical decision-making.
-
-## Paper
-
-Astley JR, Marshall H, Smith LJ, Biancardi AM, Brook M, Collier GJ, Hughes PJC, Saunders LC, Wild JM, Tahir BA. **Uncertainty-Aware, End-to-End Deep Learning for Functional Lung MRI Quantification Using &lt;sup&gt;129&lt;/sup&gt;Xe and &lt;sup&gt;1&lt;/sup&gt;H MRI**. *Radiology. Cardiothoracic imaging*, 2026. https://doi.org/10.1148/ryct.250371
+Research use only. This is not a medical device and must not be used for clinical decision-making.

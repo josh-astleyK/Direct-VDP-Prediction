@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite the paper below."
-title: "Uncertainty-Aware, End-to-End Deep Learning for Functional Lung MRI Quantification Using &lt;sup&gt;129&lt;/sup&gt;Xe and &lt;sup&gt;1&lt;/sup&gt;H MRI"
+title: "Uncertainty-Aware, End-to-End Deep Learning for Functional Lung MRI Quantification Using 129Xe and 1H MRI"
 authors:
   - family-names: "Astley"
     given-names: "JR"
@@ -24,8 +24,8 @@ authors:
     given-names: "BA"
 preferred-citation:
   type: article
-  title: "Uncertainty-Aware, End-to-End Deep Learning for Functional Lung MRI Quantification Using &lt;sup&gt;129&lt;/sup&gt;Xe and &lt;sup&gt;1&lt;/sup&gt;H MRI"
-  journal: "Radiology. Cardiothoracic imaging"
+  title: "Uncertainty-Aware, End-to-End Deep Learning for Functional Lung MRI Quantification Using 129Xe and 1H MRI"
+  journal: "Radiology: Cardiothoracic Imaging"
   year: 2026
   doi: "10.1148/ryct.250371"
   authors:

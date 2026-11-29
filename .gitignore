@@ -16,3 +16,4 @@ output/
 # files NiftyNet writes while running
 model/*
 !model/models/
+vdp_predictions.csv
