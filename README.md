@@ -67,6 +67,10 @@ Use `--passes` to change the number of Monte Carlo passes. A GPU is used if one 
 
 The training script, `VDP-prediction.py`, is included for reference.
 
+## Testing
+
+Installation and inference were tested on Linux and macOS (CPU) using synthetic images.
+
 ## Intended use
 
 Research use only. This is not a medical device and must not be used for clinical decision-making.
