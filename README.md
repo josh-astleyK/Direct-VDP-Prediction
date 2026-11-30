@@ -63,8 +63,7 @@ with `--output`):
 | `mc_sd` | Standard deviation of those predictions; larger means less certain |
 | `mc_lower_95`, `mc_upper_95` | Range containing the central 95% of those predictions |
 
-Use `--passes` to change the number of Monte Carlo passes. A GPU is used if one is available; the instructions
-were checked on a CPU.
+Use `--passes` to change the number of Monte Carlo passes. A GPU is used if one is available.
 
 The training script, `VDP-prediction.py`, is included for reference.
 
